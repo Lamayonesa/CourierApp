@@ -1,102 +1,67 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-
-<ContentPage
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    xmlns:vm="clr-namespace:MiAppMaui.ViewModels"
-    xmlns:models="clr-namespace:MiAppMaui.Models"
-    x:DataType="vm:ClienteFormViewModel"
-    x:Class="MiAppMaui.Views.cliente"
-    Title="Clientes">
-
-    <ContentPage.Resources>
-        <Style x:Key="ErrorLabel" TargetType="Label">
-            <Setter Property="TextColor" Value="Red" />
-            <Setter Property="FontSize" Value="12" />
-            <Setter Property="Margin" Value="0,2,0,4" />
-        </Style>
-    </ContentPage.Resources>
-
-    <Grid RowDefinitions="*,Auto,Auto,*">
-
-        <ScrollView Grid.Row="0">
-
-            <VerticalStackLayout
-                Padding="16,16,16,8"
-                Spacing="8">
-
-                <Label
-                    Text="Registro de clientes"
-                    FontSize="26"
-                    FontAttributes="Bold"
-                    HorizontalOptions="Center" />
-
-                <!-- Nombre -->
-                <Label Text="Nombre" />
-
-                <Entry
-                    Text="{Binding Nombre}"
-                    Placeholder="Ej. Carlos" />
-
-                <Label
-                    Text="{Binding NombreError}"
-                    Style="{StaticResource ErrorLabel}" />
-
-                <!-- Teléfono -->
-                <Label Text="Teléfono" />
-
-                <Entry
-                    Text="{Binding Telefono}"
-                    Placeholder="Número de teléfono"
-                    Keyboard="Telephone" />
-
-                <Label
-                    Text="{Binding TelefonoError}"
-                    Style="{StaticResource ErrorLabel}" />
-
-                <!-- Dirección -->
-                <Label Text="Dirección" />
-
-                <Entry
-                    Text="{Binding Direccion}"
-                    Placeholder="Ej. Santo Domingo" />
-
-                <Label
-                    Text="{Binding DireccionError}"
-                    Style="{StaticResource ErrorLabel}" />
-
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:MiAppMaui.ViewModels" xmlns:models="clr-namespace:MiAppMaui.Models" x:Class="MiAppMaui.Views.cliente" x:DataType="vm:ClienteFormViewModel" Title="{Binding Titulo}">
+    <ScrollView x:Name="Contenido">
+        <VerticalStackLayout Margin="20,0" MaximumWidthRequest="600" HorizontalOptions="Fill" Padding="0,0,0,20">
+            <VerticalStackLayout x:Name="Formulario" Spacing="14" Padding="0,20,0,14">
+                <Label Text="CADA DATO EN SU LUGAR." Style="{StaticResource CourierEyebrow}"/>
+                <Label Text="{Binding Titulo}" Style="{StaticResource CourierTitle}"/>
+                <Label Text="Tus contactos, siempre organizados." Style="{StaticResource CourierSubtitle}"/>
+                <Border Style="{StaticResource CourierCard}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Nombre" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Nombre}" Placeholder="Ej. Carlos Díaz" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding NombreError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="Teléfono" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Telefono}" Placeholder="10 dígitos, sin guiones" Keyboard="Telephone"/>
+                        </Border>
+                        <Label Text="{Binding TelefonoError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="Dirección" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Direccion}" Placeholder="Ej. Santo Domingo" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding DireccionError}" Style="{StaticResource CourierError}"/>
+                        <Button Text="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" Margin="0,14,0,0"/>
+                        <Button Text="Eliminar" Command="{Binding EliminarCommand}" CommandParameter="{Binding Id}"
+                                IsVisible="{Binding EsEdicion}" BackgroundColor="#A52222" TextColor="White"/>
+                        <Button Text="Cancelar edición" Command="{Binding NuevoCommand}" IsVisible="{Binding EsEdicion}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="Clientes registrados" FontSize="18" FontFamily="OpenSansSemibold" Margin="0,10,0,0"/>
             </VerticalStackLayout>
-
-        </ScrollView>
-
-        <!-- Botón de registro -->
-        <Button
-            Grid.Row="1"
-            Text="Registrar cliente"
-            BackgroundColor="OrangeRed"
-            TextColor="White"
-            Command="{Binding GuardarCommand}"
-            Margin="16,8,16,16" />
-
-
-        <Label Grid.Row="2" Text="Clientes registrados" FontSize="20" FontAttributes="Bold" Margin="16,4" />
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Clientes}" Margin="16,0,16,8">
-            <CollectionView.EmptyView>
-                <Label Text="Todavía no hay registros." Margin="0,8" />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:Cliente">
-                    <Border Stroke="LightGray" Padding="12" Margin="0,4" StrokeShape="RoundRectangle 10">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding Id, StringFormat='ID: {0}'}" FontAttributes="Bold" />
-                            <Label Text="{Binding Nombre}" />
-                            <Label Text="{Binding Telefono}" />
-                            <Label Text="{Binding Direccion}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Clientes}">
+                <BindableLayout.EmptyView>
+                    <Border Style="{StaticResource CourierCard}" Margin="0,0,0,20">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Todo listo para comenzar" FontFamily="OpenSansSemibold"/>
+                            <Label Text="Todavía no hay registros. Agrega el primero con el formulario." Style="{StaticResource CourierSubtitle}"/>
                         </VerticalStackLayout>
                     </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
-
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Cliente">
+                        <Border Style="{StaticResource CourierCard}" Margin="0,0,0,12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="6">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnRegistroSeleccionado" CommandParameter="{Binding .}"/>
+                                    </VerticalStackLayout.GestureRecognizers>
+                                    <Label Text="{Binding Nombre}" FontFamily="OpenSansSemibold" FontSize="16"/>
+                                    <Label Text="{Binding Id}" Style="{StaticResource CourierSubtitle}"/>
+                                    <Label Text="{Binding Telefono}" Style="{StaticResource CourierSubtitle}"/>
+                                    <Label Text="{Binding Direccion}" Style="{StaticResource CourierSubtitle}"/>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Eliminar" VerticalOptions="Center" FontSize="12"
+                                        MinimumHeightRequest="44" Padding="10,0" BackgroundColor="#A52222" TextColor="White"
+                                        Command="{Binding EliminarCommand, Source={RelativeSource AncestorType={x:Type vm:ClienteFormViewModel}}, x:DataType=vm:ClienteFormViewModel}"
+                                        CommandParameter="{Binding Id}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

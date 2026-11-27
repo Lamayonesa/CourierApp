@@ -1,43 +1,61 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:MiAppMaui.ViewModels"
-    xmlns:models="clr-namespace:MiAppMaui.Models"
-             x:Class="MiAppMaui.Views.Vehiculo"
-             x:DataType="vm:VehiculoFormViewModel"
-             Title="Vehículos">
-    <Grid RowDefinitions="*,Auto,Auto,*">
-        <ScrollView>
-            <VerticalStackLayout Padding="16" Spacing="8">
-                <Label Text="Registro de vehículos" FontSize="26" FontAttributes="Bold" HorizontalOptions="Center" />
-                <!-- Datos del vehículo -->
-                <Label Text="Placa" />
-                <Entry Text="{Binding Placa}" Placeholder="Placa del vehículo" />
-                <Label Text="{Binding PlacaError}" TextColor="Red" FontSize="12" />
-                <Label Text="Chasis" />
-                <Entry Text="{Binding Chasis}" Placeholder="Número de chasis" />
-                <Label Text="{Binding ChasisError}" TextColor="Red" FontSize="12" />
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:MiAppMaui.ViewModels" xmlns:models="clr-namespace:MiAppMaui.Models" x:Class="MiAppMaui.Views.Vehiculo" x:DataType="vm:VehiculoFormViewModel" Title="{Binding Titulo}">
+    <ScrollView x:Name="Contenido">
+        <VerticalStackLayout Margin="20,0" MaximumWidthRequest="600" HorizontalOptions="Fill" Padding="0,0,0,20">
+            <VerticalStackLayout x:Name="Formulario" Spacing="14" Padding="0,20,0,14">
+                <Label Text="CADA DATO EN SU LUGAR." Style="{StaticResource CourierEyebrow}"/>
+                <Label Text="{Binding Titulo}" Style="{StaticResource CourierTitle}"/>
+                <Label Text="Organiza los vehículos de tu operación." Style="{StaticResource CourierSubtitle}"/>
+                <Border Style="{StaticResource CourierCard}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Placa" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Placa}" Placeholder="Placa del vehículo" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding PlacaError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="Chasis" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Chasis}" Placeholder="Número de chasis" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding ChasisError}" Style="{StaticResource CourierError}"/>
+                        <Button Text="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" Margin="0,14,0,0"/>
+                        <Button Text="Eliminar" Command="{Binding EliminarCommand}" CommandParameter="{Binding Id}"
+                                IsVisible="{Binding EsEdicion}" BackgroundColor="#A52222" TextColor="White"/>
+                        <Button Text="Cancelar edición" Command="{Binding NuevoCommand}" IsVisible="{Binding EsEdicion}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="Vehiculos registrados" FontSize="18" FontFamily="OpenSansSemibold" Margin="0,10,0,0"/>
             </VerticalStackLayout>
-        </ScrollView>
-        <Button Grid.Row="1" Text="Registrar vehículo" BackgroundColor="OrangeRed"
-                TextColor="White" Command="{Binding GuardarCommand}" Margin="16" />
-
-        <Label Grid.Row="2" Text="Vehículos registrados" FontSize="20" FontAttributes="Bold" Margin="16,4" />
-        <CollectionView Grid.Row="3" ItemsSource="{Binding Vehiculos}" Margin="16,0,16,8">
-            <CollectionView.EmptyView>
-                <Label Text="Todavía no hay registros." Margin="0,8" />
-            </CollectionView.EmptyView>
-            <CollectionView.ItemTemplate>
-                <DataTemplate x:DataType="models:Vehiculos">
-                    <Border Stroke="LightGray" Padding="12" Margin="0,4" StrokeShape="RoundRectangle 10">
-                        <VerticalStackLayout Spacing="4">
-                            <Label Text="{Binding Id, StringFormat='ID: {0}'}" FontAttributes="Bold" />
-                            <Label Text="{Binding Placa}" />
-                            <Label Text="{Binding Chasis}" />
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Vehiculos}">
+                <BindableLayout.EmptyView>
+                    <Border Style="{StaticResource CourierCard}" Margin="0,0,0,20">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Todo listo para comenzar" FontFamily="OpenSansSemibold"/>
+                            <Label Text="Todavía no hay registros. Agrega el primero con el formulario." Style="{StaticResource CourierSubtitle}"/>
                         </VerticalStackLayout>
                     </Border>
-                </DataTemplate>
-            </CollectionView.ItemTemplate>
-        </CollectionView>
-    </Grid>
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Vehiculos">
+                        <Border Style="{StaticResource CourierCard}" Margin="0,0,0,12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="6">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnRegistroSeleccionado" CommandParameter="{Binding .}"/>
+                                    </VerticalStackLayout.GestureRecognizers>
+                                    <Label Text="{Binding Placa}" FontFamily="OpenSansSemibold" FontSize="16"/>
+                                    <Label Text="{Binding Id}" Style="{StaticResource CourierSubtitle}"/>
+                                    <Label Text="{Binding Chasis}" Style="{StaticResource CourierSubtitle}"/>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Eliminar" VerticalOptions="Center" FontSize="12"
+                                        MinimumHeightRequest="44" Padding="10,0" BackgroundColor="#A52222" TextColor="White"
+                                        Command="{Binding EliminarCommand, Source={RelativeSource AncestorType={x:Type vm:VehiculoFormViewModel}}, x:DataType=vm:VehiculoFormViewModel}"
+                                        CommandParameter="{Binding Id}"/>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

@@ -1,4 +1,4 @@
-﻿using MiAppMaui.ViewModels;
+using MiAppMaui.ViewModels;
 
 namespace MiAppMaui;
 
@@ -8,5 +8,14 @@ public partial class Paquetes : ContentPage
     {
         InitializeComponent();
         BindingContext = new PaqueteViewModel();
+    }
+
+    private async void OnRegistroSeleccionado(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is not MiAppMaui.Models.Paquetes registro)
+            return;
+
+        ((PaqueteViewModel)BindingContext).EditarCommand.Execute(registro);
+        await Contenido.ScrollToAsync(Formulario, ScrollToPosition.Start, animated: true);
     }
 }

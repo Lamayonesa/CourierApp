@@ -1,4 +1,4 @@
-﻿using MiAppMaui.ViewModels;
+using MiAppMaui.ViewModels;
 
 namespace MiAppMaui.Views;
 
@@ -8,5 +8,14 @@ public partial class Vehiculo : ContentPage
     {
         InitializeComponent();
         BindingContext = new VehiculoFormViewModel();
+    }
+
+    private async void OnRegistroSeleccionado(object? sender, TappedEventArgs e)
+    {
+        if (e.Parameter is not MiAppMaui.Models.Vehiculos registro)
+            return;
+
+        ((VehiculoFormViewModel)BindingContext).EditarCommand.Execute(registro);
+        await Contenido.ScrollToAsync(Formulario, ScrollToPosition.Start, animated: true);
     }
 }

@@ -1,4 +1,4 @@
-﻿
+
 using System;
 using System.Collections.ObjectModel;
 using System.Linq;
@@ -31,7 +31,46 @@ public partial class ClienteFormViewModel : ObservableObject
      * que notifican sus cambios a la interfaz.
      */
 
-    [ObservableProperty] private int id;
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(EsEdicion))]
+    [NotifyPropertyChangedFor(nameof(Titulo))]
+    [NotifyPropertyChangedFor(nameof(TextoGuardar))]
+    private int id;
+
+    public bool EsEdicion => Id != 0;
+    public string Titulo => EsEdicion ? "Editar cliente" : "Nuevo cliente";
+    public string TextoGuardar => EsEdicion ? "Guardar cambios" : "Registrar cliente";
+
+    [RelayCommand]
+    private void Nuevo() => Limpiar();
+
+    [RelayCommand]
+    private void Editar(Cliente? registro)
+    {
+        if (registro is null) return;
+        Limpiar();
+        Id = registro.Id;
+        Nombre = registro.Nombre;
+        Telefono = registro.Telefono;
+        Direccion = registro.Direccion;
+    }
+
+    [RelayCommand]
+    private async Task EliminarAsync(int? registroId)
+    {
+        if (registroId is not int id || !Clientes.Any(item => item.Id == id))
+            return;
+
+        var confirmado = await Shell.Current.DisplayAlertAsync(
+            "Eliminar cliente", $"¿Deseas eliminar el cliente #{id}?", "Eliminar", "Cancelar");
+        if (!confirmado)
+            return;
+
+        var registro = Clientes.FirstOrDefault(item => item.Id == id);
+        if (registro is not null && Clientes.Remove(registro) && Id == id)
+            Limpiar();
+    }
+
     [ObservableProperty] private string nombre = string.Empty;
     [ObservableProperty] private string telefono = string.Empty;
     [ObservableProperty] private string direccion = string.Empty;
@@ -72,23 +111,39 @@ public partial class ClienteFormViewModel : ObservableObject
         if (!Validar()) return;
 
         // Creación de un objeto de la clase Cliente
-        var cliente = new Cliente
+        var editando = EsEdicion;
+        var existente = Clientes.FirstOrDefault(item => item.Id == Id);
+        if (editando && existente is null)
         {
+            await Shell.Current.DisplayAlertAsync("Registro no encontrado",
+                "El registro ya no está disponible. Inicia uno nuevo.", "Aceptar");
+            return;
+        }
+
+        // Copiamos los campos para que cancelar no modifique el registro original.
+        var registro = new Cliente
+        {
+            Id = Id,
             Nombre = Nombre.Trim(),
             Telefono = Telefono.Trim(),
-            Direccion = Direccion.Trim()
+            Direccion = Direccion.Trim(),
         };
 
-        // Agregamos el cliente al servicio de memoria
-        MemoriaService.AgregarCliente(cliente);
+        if (editando)
+        {
+            // Reemplazar notifica a la lista y conserva el identificador.
+            Clientes[Clientes.IndexOf(existente!)] = registro;
+        }
+        else
+        {
+            MemoriaService.AgregarCliente(registro);
+        }
 
-        // Mostramos un mensaje de confirmación
         await Shell.Current.DisplayAlertAsync(
-            "Cliente registrado",
-            $"{cliente.Nombre} fue agregado correctamente.",
+            editando ? "Cambios guardados" : "Registro creado",
+            editando ? "El registro fue actualizado correctamente." : "El registro fue agregado correctamente.",
             "Aceptar");
 
-        // Limpiamos los campos del formulario
         Limpiar();
     }
 

@@ -1,66 +1,67 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-             xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:vm="clr-namespace:MiAppMaui.ViewModels"
-             xmlns:models="clr-namespace:MiAppMaui.Models"
-             x:DataType="vm:PaqueteViewModel"
-             x:Class="MiAppMaui.Paquetes"
-             Title="Paquetes">
-
-    <Grid RowDefinitions="*,Auto,*" Padding="0,0,0,12">
-    <ScrollView>
-        <VerticalStackLayout Padding="20" Spacing="12">
-
-            <Label Text="Registro de paquetes"
-                   FontSize="26"
-                   FontAttributes="Bold"
-                   HorizontalOptions="Center" />
-
-            <Entry Text="{Binding Descripcion}"
-                   Placeholder="Descripción del paquete" />
-            <Label Text="{Binding DescripcionError}" TextColor="Red" FontSize="12" />
-
-            <Entry Text="{Binding Destinatario}"
-                   Placeholder="Nombre del destinatario" />
-            <Label Text="{Binding DestinatarioError}" TextColor="Red" FontSize="12" />
-
-            <Entry Text="{Binding Destino}"
-                   Placeholder="Dirección de destino" />
-            <Label Text="{Binding DestinoError}" TextColor="Red" FontSize="12" />
-
-            <Button Text="Registrar paquete"
-                    BackgroundColor="OrangeRed"
-                    TextColor="White"
-                    Command="{Binding GuardarCommand}" />
-
-        </VerticalStackLayout>
-    </ScrollView>
-        <Label Grid.Row="1" Text="Paquetes registrados" FontSize="20" FontAttributes="Bold" Margin="20,8" />
-            <CollectionView Grid.Row="2" ItemsSource="{Binding Paquetes}">
-                <CollectionView.EmptyView>
-                    <Label Text="Todavía no hay registros." Margin="20,8" />
-                </CollectionView.EmptyView>
-                <CollectionView.ItemTemplate>
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" xmlns:vm="clr-namespace:MiAppMaui.ViewModels" xmlns:models="clr-namespace:MiAppMaui.Models" x:Class="MiAppMaui.Paquetes" x:DataType="vm:PaqueteViewModel" Title="{Binding Titulo}">
+    <ScrollView x:Name="Contenido">
+        <VerticalStackLayout Margin="20,0" MaximumWidthRequest="600" HorizontalOptions="Fill" Padding="0,0,0,20">
+            <VerticalStackLayout x:Name="Formulario" Spacing="14" Padding="0,20,0,14">
+                <Label Text="CADA DATO EN SU LUGAR." Style="{StaticResource CourierEyebrow}"/>
+                <Label Text="{Binding Titulo}" Style="{StaticResource CourierTitle}"/>
+                <Label Text="Registra un envío y consulta tus paquetes." Style="{StaticResource CourierSubtitle}"/>
+                <Border Style="{StaticResource CourierCard}">
+                    <VerticalStackLayout Spacing="4">
+                        <Label Text="Descripción" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Descripcion}" Placeholder="Ej. Documentos de oficina" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding DescripcionError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="Destinatario" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Destinatario}" Placeholder="Nombre de quien recibe" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding DestinatarioError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="Dirección de destino" Margin="0,8,0,0"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Destino}" Placeholder="Dirección de entrega" Keyboard="Default"/>
+                        </Border>
+                        <Label Text="{Binding DestinoError}" Style="{StaticResource CourierError}"/>
+                        <Button Text="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" Margin="0,14,0,0"/>
+                        <Button Text="Eliminar" Command="{Binding EliminarCommand}" CommandParameter="{Binding Id}"
+                                IsVisible="{Binding EsEdicion}" BackgroundColor="#A52222" TextColor="White"/>
+                        <Button Text="Cancelar edición" Command="{Binding NuevoCommand}" IsVisible="{Binding EsEdicion}"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="Paquetes registrados" FontSize="18" FontFamily="OpenSansSemibold" Margin="0,10,0,0"/>
+            </VerticalStackLayout>
+            <VerticalStackLayout BindableLayout.ItemsSource="{Binding Paquetes}">
+                <BindableLayout.EmptyView>
+                    <Border Style="{StaticResource CourierCard}" Margin="0,0,0,20">
+                        <VerticalStackLayout Spacing="6">
+                            <Label Text="Todo listo para comenzar" FontFamily="OpenSansSemibold"/>
+                            <Label Text="Todavía no hay registros. Agrega el primero con el formulario." Style="{StaticResource CourierSubtitle}"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </BindableLayout.EmptyView>
+                <BindableLayout.ItemTemplate>
                     <DataTemplate x:DataType="models:Paquetes">
-                        <Border Stroke="LightGray"
-                                StrokeThickness="1"
-                                Padding="12"
-                                Margin="0,4"
-                                StrokeShape="RoundRectangle 10">
-                            <VerticalStackLayout Spacing="5">
-                                <Label Text="{Binding Descripcion}"
-                                       FontAttributes="Bold"
-                                       FontSize="17" />
-                                <Label Text="{Binding Destinatario,
-                                                      StringFormat='Destinatario: {0}'}" />
-                                <Label Text="{Binding Destino,
-                                                      StringFormat='Destino: {0}'}" />
-                                <Label Text="{Binding Estado,
-                                                      StringFormat='Estado: {0}'}" />
-                            </VerticalStackLayout>
+                        <Border Style="{StaticResource CourierCard}" Margin="0,0,0,12">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="10">
+                                <VerticalStackLayout Spacing="6">
+                                    <VerticalStackLayout.GestureRecognizers>
+                                        <TapGestureRecognizer Tapped="OnRegistroSeleccionado" CommandParameter="{Binding .}"/>
+                                    </VerticalStackLayout.GestureRecognizers>
+                                    <Label Text="{Binding Descripcion}" FontFamily="OpenSansSemibold" FontSize="16"/>
+                                    <Label Text="{Binding Destinatario}" Style="{StaticResource CourierSubtitle}"/>
+                                    <Label Text="{Binding Destino}" Style="{StaticResource CourierSubtitle}"/>
+                                    <Label Text="{Binding Estado}" Style="{StaticResource CourierSubtitle}"/>
+                                </VerticalStackLayout>
+                                <Button Grid.Column="1" Text="Eliminar" VerticalOptions="Center" FontSize="12"
+                                        MinimumHeightRequest="44" Padding="10,0" BackgroundColor="#A52222" TextColor="White"
+                                        Command="{Binding EliminarCommand, Source={RelativeSource AncestorType={x:Type vm:PaqueteViewModel}}, x:DataType=vm:PaqueteViewModel}"
+                                        CommandParameter="{Binding Id}"/>
+                            </Grid>
                         </Border>
                     </DataTemplate>
-                </CollectionView.ItemTemplate>
-            </CollectionView>
-    </Grid>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>
