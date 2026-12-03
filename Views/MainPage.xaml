@@ -1,40 +1,27 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
-
-<ContentPage
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="MiAppMaui.MainPage">
-
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="MiAppMaui.MainPage" Title="CourierApp">
     <ScrollView>
-        <VerticalStackLayout
-            Padding="10"
-            Spacing="5"
-            VerticalOptions="Center">
-
-            <Label
-                Text="Iniciar sesión"
-                FontSize="32"
-                FontAttributes="Bold"
-                HorizontalOptions="Center" />
-
-            <Entry
-                x:Name="UsuarioEntry"
-                Placeholder="Usuario" />
-
-            <Entry
-                x:Name="PasswordEntry"
-                Placeholder="Contraseña"
-                IsPassword="True" />
-
-            <Button
-                Text="Iniciar sesión" BackgroundColor="OrangeRed" Clicked="Login"/>
-
-            <Label
-                x:Name="MensajeLabel"
-                TextColor="Red"
-                HorizontalOptions="Center" />
-
+        <VerticalStackLayout Padding="24,28" Spacing="18" MaximumWidthRequest="480" HorizontalOptions="Fill">
+            <Label Text="COURIER / BIENVENIDO" Style="{StaticResource CourierEyebrow}"/>
+            <Image Source="courier_truck.png" HeightRequest="190" Aspect="AspectFit" SemanticProperties.Description="Camión amarillo y paquetes de CourierApp"/>
+            <Label Text="Tus envíos,&#10;más cerca." Style="{StaticResource CourierTitle}" FontSize="34"/>
+            <Label Text="Inicia sesión para organizar tu operación." Style="{StaticResource CourierSubtitle}"/>
+            <Border Style="{StaticResource CourierCard}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="Iniciar sesión" FontSize="20" FontFamily="OpenSansSemibold" Margin="0,0,0,10"/>
+                    <Label Text="Usuario"/>
+                    <Border Style="{StaticResource CourierField}">
+                        <Entry x:Name="UsuarioEntry" Placeholder="Tu usuario" SemanticProperties.Description="Usuario"/>
+                    </Border>
+                    <Label Text="Contraseña" Margin="0,8,0,0"/>
+                    <Border Style="{StaticResource CourierField}">
+                        <Entry x:Name="PasswordEntry" Placeholder="Tu contraseña" IsPassword="True" SemanticProperties.Description="Contraseña"/>
+                    </Border>
+                    <!-- Conservamos los nombres y el evento que usa MainPage.xaml.cs. -->
+                    <Button Text="Iniciar sesión  →" Clicked="Login" Margin="0,12,0,0"/>
+                    <Label x:Name="MensajeLabel" Style="{StaticResource CourierError}" HorizontalTextAlignment="Center"/>
+                </VerticalStackLayout>
+            </Border>
         </VerticalStackLayout>
     </ScrollView>
-
 </ContentPage>

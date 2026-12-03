@@ -1,189 +1,112 @@
-<?xml version="1.0" encoding="utf-8" ?>
-
-<ContentPage
-    xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
-    xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-    x:Class="MiAppMaui.DashboardUser"
-    Title="Menu Principal">
-
-    <ScrollView>
-        <Grid
-            Padding="15"
-            RowSpacing="10"
-            ColumnSpacing="10">
-
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="150" />
-                <RowDefinition Height="150" />
-                <RowDefinition Height="150" />
-                <RowDefinition Height="150" />
-            </Grid.RowDefinitions>
-
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <Label
-                Text="Menú principal"
-                FontSize="28"
-                FontAttributes="Bold"
-                Grid.Row="0"
-                Grid.ColumnSpan="2" />
-                 <!--Primera Fila de Botones-->
-                <Border
-                Stroke="OrangeRed"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 15"
-                Padding="12"
-                BackgroundColor="White"
-                Grid.Row="1"
-                Grid.Column="0">
-
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnPaquetesClicked" />
-                </Border.GestureRecognizers>
-
-                <VerticalStackLayout
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    Spacing="5">
-
-                    <Image
-                        Source="pedidos.png"
-                        WidthRequest="80"
-                        HeightRequest="80"
-                        Aspect="AspectFit" />
-
-                    <Label
-                        Text="Pedidos"
-                        HorizontalOptions="Center" />
-
+<?xml version="1.0" encoding="utf-8"?>
+<ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui" xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml" x:Class="MiAppMaui.DashboardUser" Title="Inicio">
+    <Grid RowDefinitions="*,Auto">
+        <ScrollView>
+            <VerticalStackLayout Padding="20,20,20,26" Spacing="18" MaximumWidthRequest="600" HorizontalOptions="Fill">
+                <Label Text="COURIER APP" Style="{StaticResource CourierEyebrow}"/>
+                <VerticalStackLayout Spacing="6">
+                    <Label Text="Hola, bienvenido ✦" Style="{StaticResource CourierTitle}"/>
+                    <Label Text="Tu operación, más simple. Tus envíos, más cerca." Style="{StaticResource CourierSubtitle}"/>
                 </VerticalStackLayout>
-            </Border>
-
-            <Border
-                Stroke="OrangeRed"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 15"
-                Padding="12"
-                Grid.Row="2"
-                Grid.Column="0">
-
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnTrackingClicked" />
-                </Border.GestureRecognizers>
-
-                <VerticalStackLayout
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    Spacing="-5">
-
-                    <Image
-                        Source="tracking.png"
-                        WidthRequest="95"
-                        HeightRequest="95"
-                        Aspect="AspectFit" />
-
-                    <Label
-                        Text="Tracking"
-                        HorizontalOptions="Center" />
-
-                </VerticalStackLayout>
-            </Border>
-            <Border
-                Stroke="OrangeRed"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 15"
-                Padding="12"
-                Grid.Row="3"
-                Grid.Column="0">
-                
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnVehiculoClicked" />
-                </Border.GestureRecognizers>
-                
-                <VerticalStackLayout
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    Spacing="-5">
-
-                    <Image
-                        Source="vehiculo.png"
-                        WidthRequest="80"
-                        HeightRequest="80"
-                        Aspect="AspectFit" />
-
-                    <Label
-                        Text="Vehiculo"
-                        HorizontalOptions="Center" />
-
-                </VerticalStackLayout>
-            </Border>
-            <Border
-                Stroke="OrangeRed"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 15"
-                Padding="12"
-                Grid.Row="4"
-                Grid.Column="0">
-                
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnClienteClicked" />
-                </Border.GestureRecognizers>
-                <VerticalStackLayout
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    Spacing="-5">
-                    <Image
-                        Source="cliente.png"
-                        WidthRequest="80"
-                        HeightRequest="80"
-                        Aspect="AspectFit" />
-                    <Label
-                        Text="Cliente"
-                        HorizontalOptions="Center" />
-                 </VerticalStackLayout>
-
-            </Border>
-
-            <!--Segunda Fila de Botones-->
-            <Border
-                Stroke="OrangeRed"
-                StrokeThickness="2"
-                StrokeShape="RoundRectangle 15"
-                Padding="12"
-                BackgroundColor="White"
-                Grid.Row="1"
-                Grid.Column="1">
-
-                <Border.GestureRecognizers>
-                    <TapGestureRecognizer Tapped="OnConfigClicked" />
-                </Border.GestureRecognizers>
-
-                <VerticalStackLayout
-                    HorizontalOptions="Center"
-                    VerticalOptions="Center"
-                    Spacing="5">
-
-                    <Image
-                        Source="shielduser.png"
-                        WidthRequest="80"
-                        HeightRequest="80"
-                        Aspect="AspectFit" />
-
-                    <Label
-                        Text="Configuración"
-                        HorizontalOptions="Center" />
-
-                </VerticalStackLayout>
-            </Border>
-
-            <Border>
-            </Border>
-
-        </Grid>
-    </ScrollView>
-
+                <Border BackgroundColor="#F0EEE7" StrokeThickness="0" StrokeShape="RoundRectangle 24" Padding="22">
+                    <VerticalStackLayout Spacing="12">
+                        <Label Text="DE AQUÍ, HASTA SU DESTINO." Style="{StaticResource CourierEyebrow}" TextColor="#6D6144"/>
+                        <Label Text="Grandes entregas.&#10;Cero complicaciones." FontSize="29" FontFamily="OpenSansSemibold" LineBreakMode="WordWrap"/>
+                        <Label Text="Organiza tus paquetes, clientes y vehículos desde un solo lugar." Style="{StaticResource CourierSubtitle}"/>
+                        <Border BackgroundColor="{StaticResource CourierYellow}" StrokeThickness="0" StrokeShape="RoundRectangle 24" Padding="18,14" HorizontalOptions="Start" SemanticProperties.Description="Registrar un paquete">
+                            <Border.GestureRecognizers>
+                                <TapGestureRecognizer Tapped="OnPaquetesClicked"/>
+                            </Border.GestureRecognizers>
+                            <Label Text="Registrar un paquete  ↗" FontFamily="OpenSansSemibold"/>
+                        </Border>
+                        <Image Source="courier_truck.png" HeightRequest="190" Aspect="AspectFit" SemanticProperties.Description="Camión amarillo con paquetes"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Label Text="¿Qué hacemos hoy?" FontSize="18" FontFamily="OpenSansSemibold"/>
+                <Grid ColumnDefinitions="*,*,*" ColumnSpacing="8">
+                    <Border Grid.Column="0" Style="{StaticResource CourierCard}" Padding="8,16" SemanticProperties.Description="Paquetes">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnPaquetesClicked"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="10">
+                            <Image Source="pedidos.png" HeightRequest="32" WidthRequest="32" Aspect="AspectFit"/>
+                            <Label Text="Paquetes" FontSize="12" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="1" Style="{StaticResource CourierCard}" Padding="8,16" SemanticProperties.Description="Clientes">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnClienteClicked"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="10">
+                            <Image Source="courier_staff.png" HeightRequest="32" WidthRequest="32" Aspect="AspectFit"/>
+                            <Label Text="Clientes" FontSize="12" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </Border>
+                    <Border Grid.Column="2" Style="{StaticResource CourierCard}" Padding="8,16" SemanticProperties.Description="Vehículos">
+                        <Border.GestureRecognizers>
+                            <TapGestureRecognizer Tapped="OnVehiculoClicked"/>
+                        </Border.GestureRecognizers>
+                        <VerticalStackLayout Spacing="10">
+                            <Image Source="courier_fleet.png" HeightRequest="32" WidthRequest="32" Aspect="AspectFit"/>
+                            <Label Text="Vehículos" FontSize="12" FontFamily="OpenSansSemibold" HorizontalTextAlignment="Center"/>
+                        </VerticalStackLayout>
+                    </Border>
+                </Grid>
+                <Border Style="{StaticResource CourierCard}">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnTrackingClicked"/>
+                    </Border.GestureRecognizers>
+                    <Grid ColumnDefinitions="40,*,Auto" ColumnSpacing="12">
+                        <Image Source="courier_route.png" HeightRequest="32" WidthRequest="32"/>
+                        <VerticalStackLayout Grid.Column="1" Spacing="3">
+                            <Label Text="Tracking" FontFamily="OpenSansSemibold"/>
+                            <Label Text="Acceder al módulo de seguimiento" Style="{StaticResource CourierSubtitle}"/>
+                        </VerticalStackLayout>
+                        <Label Grid.Column="2" Text="↗" VerticalOptions="Center"/>
+                    </Grid>
+                </Border>
+            </VerticalStackLayout>
+        </ScrollView>
+        <!-- Barra de accesos: reutiliza los mismos eventos y rutas del menú anterior. -->
+        <Border Grid.Row="1" BackgroundColor="White" Stroke="{StaticResource CourierLine}" Padding="8,10,8,16">
+            <Grid ColumnDefinitions="*,*,*,*" ColumnSpacing="4">
+                <Border Grid.Column="0" StrokeThickness="0" BackgroundColor="Transparent" Padding="4,6" SemanticProperties.Description="Paquetes">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnPaquetesClicked"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Image Source="pedidos.png" HeightRequest="22" WidthRequest="22" Aspect="AspectFit"/>
+                        <Label Text="Paquetes" FontSize="10" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="1" StrokeThickness="0" BackgroundColor="Transparent" Padding="4,6" SemanticProperties.Description="Clientes">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnClienteClicked"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Image Source="courier_staff.png" HeightRequest="22" WidthRequest="22" Aspect="AspectFit"/>
+                        <Label Text="Clientes" FontSize="10" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="2" StrokeThickness="0" BackgroundColor="Transparent" Padding="4,6" SemanticProperties.Description="Vehículos">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnVehiculoClicked"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Image Source="courier_fleet.png" HeightRequest="22" WidthRequest="22" Aspect="AspectFit"/>
+                        <Label Text="Vehículos" FontSize="10" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+                <Border Grid.Column="3" StrokeThickness="0" BackgroundColor="Transparent" Padding="4,6" SemanticProperties.Description="Ajustes">
+                    <Border.GestureRecognizers>
+                        <TapGestureRecognizer Tapped="OnConfigClicked"/>
+                    </Border.GestureRecognizers>
+                    <VerticalStackLayout Spacing="5">
+                        <Image Source="shielduser.png" HeightRequest="22" WidthRequest="22" Aspect="AspectFit"/>
+                        <Label Text="Ajustes" FontSize="10" HorizontalTextAlignment="Center"/>
+                    </VerticalStackLayout>
+                </Border>
+            </Grid>
+        </Border>
+    </Grid>
 </ContentPage>

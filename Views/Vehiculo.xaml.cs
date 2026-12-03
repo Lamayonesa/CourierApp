@@ -10,6 +10,12 @@ public partial class Vehiculo : ContentPage
         BindingContext = new VehiculoFormViewModel();
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await ((VehiculoFormViewModel)BindingContext).CargarAsync();
+    }
+
     private async void OnRegistroSeleccionado(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is not MiAppMaui.Models.Vehiculos registro)

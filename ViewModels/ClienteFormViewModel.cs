@@ -8,6 +8,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MiAppMaui.Models;
 using MiAppMaui.Services;
+using SQLite;
 
 namespace MiAppMaui.ViewModels;
 
@@ -66,9 +67,18 @@ public partial class ClienteFormViewModel : ObservableObject
         if (!confirmado)
             return;
 
-        var registro = Clientes.FirstOrDefault(item => item.Id == id);
-        if (registro is not null && Clientes.Remove(registro) && Id == id)
-            Limpiar();
+        OperacionError = "";
+        try
+        {
+            await CourierDatabase.Current.DeleteAsync<Cliente>(id);
+            await CargarAsync();
+            if (Id == id)
+                Limpiar();
+        }
+        catch (Exception error) when (error is SQLiteException or InvalidOperationException)
+        {
+            OperacionError = error is InvalidOperationException ? error.Message : "No se pudo eliminar el registro.";
+        }
     }
 
     [ObservableProperty] private string nombre = string.Empty;
@@ -100,8 +110,23 @@ public partial class ClienteFormViewModel : ObservableObject
     public ObservableCollection<string> EstadosDisponibles { get; }
         = new() { "Activo", "Inactivo" };
 
-    // Mostramos la misma colección que utiliza el servicio de memoria.
-    public ObservableCollection<Cliente> Clientes => MemoriaService.Clientes;
+    [ObservableProperty] private string operacionError = "";
+    public ObservableCollection<Cliente> Clientes { get; } = new();
+
+    public async Task CargarAsync()
+    {
+        try
+        {
+            var registros = await CourierDatabase.Current.ListAsync<Cliente>();
+            Clientes.Clear();
+            foreach (var registro in registros.OrderBy(item => item.Id))
+                Clientes.Add(registro);
+        }
+        catch (SQLiteException)
+        {
+            OperacionError = "No se pudo leer la base de datos.";
+        }
+    }
 
     // Método para guardar los clientes
     [RelayCommand]
@@ -129,14 +154,21 @@ public partial class ClienteFormViewModel : ObservableObject
             Direccion = Direccion.Trim(),
         };
 
-        if (editando)
+        OperacionError = "";
+        try
         {
-            // Reemplazar notifica a la lista y conserva el identificador.
-            Clientes[Clientes.IndexOf(existente!)] = registro;
+            await CourierDatabase.Current.SaveAsync(registro, Id);
+            await CargarAsync();
         }
-        else
+        catch (SQLiteException error) when (error.Result == SQLite3.Result.Constraint)
         {
-            MemoriaService.AgregarCliente(registro);
+            TelefonoError = "Ya existe un cliente con ese teléfono.";
+            return;
+        }
+        catch (Exception error) when (error is SQLiteException or InvalidOperationException)
+        {
+            OperacionError = error is InvalidOperationException ? error.Message : "No se pudo guardar el registro.";
+            return;
         }
 
         await Shell.Current.DisplayAlertAsync(
@@ -216,6 +248,7 @@ public partial class ClienteFormViewModel : ObservableObject
     private void Limpiar()
     {
         // Limpiamos las propiedades del cliente
+        OperacionError = "";
         Id = 0;
         Nombre = string.Empty;
         Telefono = string.Empty;

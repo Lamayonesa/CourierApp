@@ -13,6 +13,12 @@ public partial class cliente : ContentPage
         BindingContext = new ClienteFormViewModel();
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await ((ClienteFormViewModel)BindingContext).CargarAsync();
+    }
+
     private async void OnRegistroSeleccionado(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is not MiAppMaui.Models.Cliente registro)

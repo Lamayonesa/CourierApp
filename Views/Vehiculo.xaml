@@ -18,6 +18,7 @@
                             <Entry Text="{Binding Chasis}" Placeholder="Número de chasis" Keyboard="Default"/>
                         </Border>
                         <Label Text="{Binding ChasisError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="{Binding OperacionError}" Style="{StaticResource CourierError}"/>
                         <Button Text="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" Margin="0,14,0,0"/>
                         <Button Text="Eliminar" Command="{Binding EliminarCommand}" CommandParameter="{Binding Id}"
                                 IsVisible="{Binding EsEdicion}" BackgroundColor="#A52222" TextColor="White"/>

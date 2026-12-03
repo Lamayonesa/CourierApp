@@ -1,12 +1,63 @@
-<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8"?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             x:Class="MiAppMaui.Views.tracking"
-             Title="tracking">
-    <VerticalStackLayout>
-        <Label 
-            Text="Welcome to .NET MAUI!"
-            VerticalOptions="Center" 
-            HorizontalOptions="Center" />
-    </VerticalStackLayout>
+             xmlns:vm="clr-namespace:MiAppMaui.ViewModels"
+             xmlns:models="clr-namespace:MiAppMaui.Models"
+             x:Class="MiAppMaui.Views.tracking" x:DataType="vm:TrackingViewModel"
+             Title="Seguimiento">
+    <ScrollView>
+        <VerticalStackLayout Padding="24" Spacing="16" MaximumWidthRequest="720">
+            <HorizontalStackLayout Spacing="12">
+                <Image Source="courier_route.png" WidthRequest="42" HeightRequest="42"/>
+                <Label Text="Seguimiento de envíos" Style="{StaticResource CourierTitle}"/>
+            </HorizontalStackLayout>
+
+            <Border Style="{StaticResource CourierCard}">
+                <VerticalStackLayout Spacing="8">
+                    <Label Text="Control de despacho" FontSize="18" FontFamily="OpenSansSemibold"/>
+                    <Label Text="{Binding Summary}" Style="{StaticResource CourierSubtitle}"/>
+                    <SearchBar Text="{Binding Query}" Placeholder="Código, destinatario o destino"/>
+                    <Picker ItemsSource="{Binding Filters}" SelectedItem="{Binding Filter}" Title="Filtrar por estado"/>
+                    <Label Text="{Binding Results}" Style="{StaticResource CourierSubtitle}"/>
+                    <Picker ItemsSource="{Binding Packages}" SelectedItem="{Binding SelectedPackage}"
+                            Title="Selecciona un envío" ItemDisplayBinding="{Binding Resumen, x:DataType=models:Paquetes}"/>
+                    <Button Text="Copiar manifiesto CSV" Command="{Binding CopyManifestCommand}"/>
+                    <Label Text="{Binding Feedback}" Style="{StaticResource CourierSubtitle}"/>
+                </VerticalStackLayout>
+            </Border>
+
+            <Border Style="{StaticResource CourierCard}" IsVisible="{Binding HasSelection}">
+                <VerticalStackLayout Spacing="10">
+                    <Label Text="{Binding SelectedPackage.Codigo}" FontSize="20" FontFamily="OpenSansSemibold"/>
+                    <Label Text="{Binding SelectedPackage.Destinatario}" Style="{StaticResource CourierSubtitle}"/>
+                    <Label Text="{Binding SelectedPackage.Destino}" Style="{StaticResource CourierSubtitle}"/>
+                    <Label Text="{Binding SelectedPackage.Estado, StringFormat='Estado actual: {0}'}"/>
+                    <VerticalStackLayout Spacing="8" IsVisible="{Binding CanUpdate}">
+                        <Picker ItemsSource="{Binding NextStatuses}" SelectedItem="{Binding NextStatus}" Title="Estado nuevo"/>
+                        <Picker ItemsSource="{Binding Vehicles}" SelectedItem="{Binding SelectedVehicle}"
+                                Title="Vehículo" ItemDisplayBinding="{Binding Placa, x:DataType=models:Vehiculos}"/>
+                        <Entry Text="{Binding Note}" Placeholder="Nota del despacho" MaxLength="200"/>
+                        <Button Text="Guardar seguimiento" Command="{Binding UpdateCommand}"/>
+                    </VerticalStackLayout>
+                </VerticalStackLayout>
+            </Border>
+
+            <Label Text="{Binding Error}" Style="{StaticResource CourierError}"/>
+            <Label Text="Historial del envío" IsVisible="{Binding HasSelection}" FontSize="18" FontFamily="OpenSansSemibold"/>
+            <VerticalStackLayout Spacing="8" BindableLayout.ItemsSource="{Binding History}">
+                <BindableLayout.ItemTemplate>
+                    <DataTemplate x:DataType="models:Tracking">
+                        <Border Style="{StaticResource CourierCard}">
+                            <VerticalStackLayout Spacing="4">
+                                <Label Text="{Binding Estado}" FontFamily="OpenSansSemibold"/>
+                                <Label Text="{Binding FechaLocal}" Style="{StaticResource CourierSubtitle}"/>
+                                <Label Text="{Binding Placa}" Style="{StaticResource CourierSubtitle}"/>
+                                <Label Text="{Binding Nota}"/>
+                            </VerticalStackLayout>
+                        </Border>
+                    </DataTemplate>
+                </BindableLayout.ItemTemplate>
+            </VerticalStackLayout>
+        </VerticalStackLayout>
+    </ScrollView>
 </ContentPage>

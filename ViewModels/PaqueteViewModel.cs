@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MiAppMaui.Models;
 using MiAppMaui.Services;
+using SQLite;
 
 namespace MiAppMaui.ViewModels;
 
@@ -29,6 +30,7 @@ public partial class PaqueteViewModel : ObservableObject
         if (registro is null) return;
         Limpiar();
         Id = registro.Id;
+        Codigo = registro.Codigo;
         Descripcion = registro.Descripcion;
         Destinatario = registro.Destinatario;
         Destino = registro.Destino;
@@ -45,11 +47,22 @@ public partial class PaqueteViewModel : ObservableObject
         if (!confirmado)
             return;
 
-        var registro = Paquetes.FirstOrDefault(item => item.Id == id);
-        if (registro is not null && Paquetes.Remove(registro) && Id == id)
-            Limpiar();
+        OperacionError = "";
+        try
+        {
+            await CourierDatabase.Current.DeleteAsync<MiAppMaui.Models.Paquetes>(id);
+            await CargarAsync();
+            if (Id == id)
+                Limpiar();
+        }
+        catch (Exception error) when (error is SQLiteException or InvalidOperationException)
+        {
+            OperacionError = error is InvalidOperationException ? error.Message : "No se pudo eliminar el registro.";
+        }
     }
 
+    [ObservableProperty] private string codigo = "";
+    [ObservableProperty] private string codigoError = "";
     [ObservableProperty] private string descripcion = string.Empty;
     [ObservableProperty] private string destinatario = string.Empty;
     [ObservableProperty] private string destino = string.Empty;
@@ -59,8 +72,23 @@ public partial class PaqueteViewModel : ObservableObject
     [ObservableProperty] private string destinatarioError = string.Empty;
     [ObservableProperty] private string destinoError = string.Empty;
 
-    // La colección compartida avisa a la lista cuando se registra un paquete.
-    public ObservableCollection<MiAppMaui.Models.Paquetes> Paquetes => MemoriaService.Paquetes;
+    [ObservableProperty] private string operacionError = "";
+    public ObservableCollection<MiAppMaui.Models.Paquetes> Paquetes { get; } = new();
+
+    public async Task CargarAsync()
+    {
+        try
+        {
+            var registros = await CourierDatabase.Current.ListAsync<MiAppMaui.Models.Paquetes>();
+            Paquetes.Clear();
+            foreach (var registro in registros.OrderBy(item => item.Id))
+                Paquetes.Add(registro);
+        }
+        catch (SQLiteException)
+        {
+            OperacionError = "No se pudo leer la base de datos.";
+        }
+    }
 
     // RelayCommand genera GuardarCommand para el botón del formulario.
     [RelayCommand]
@@ -84,17 +112,24 @@ public partial class PaqueteViewModel : ObservableObject
             Descripcion = Descripcion.Trim(),
             Destinatario = Destinatario.Trim(),
             Destino = Destino.Trim(),
-            Estado = existente?.Estado ?? "Pendiente",
+            Codigo = Codigo.Trim().ToUpperInvariant(),
         };
 
-        if (editando)
+        OperacionError = "";
+        try
         {
-            // Reemplazar notifica a la lista y conserva el identificador.
-            Paquetes[Paquetes.IndexOf(existente!)] = registro;
+            await CourierDatabase.Current.SaveAsync(registro, Id);
+            await CargarAsync();
         }
-        else
+        catch (SQLiteException error) when (error.Result == SQLite3.Result.Constraint)
         {
-            MemoriaService.AgregarPaquetes(registro);
+            CodigoError = "Ya existe un paquete con ese código.";
+            return;
+        }
+        catch (Exception error) when (error is SQLiteException or InvalidOperationException)
+        {
+            OperacionError = error is InvalidOperationException ? error.Message : "No se pudo guardar el registro.";
+            return;
         }
 
         await Shell.Current.DisplayAlertAsync(
@@ -108,12 +143,14 @@ public partial class PaqueteViewModel : ObservableObject
     // Validamos todos los campos antes de guardar.
     private bool Validar()
     {
+        CodigoError = System.Text.RegularExpressions.Regex.IsMatch(Codigo.Trim(), @"^[A-Za-z0-9-]{3,24}$")
+            ? "" : "Usa entre 3 y 24 letras, números o guiones.";
         ValidarDescripcion();
         ValidarDestinatario();
         ValidarDestino();
 
         // All devuelve true cuando todos los mensajes de error están vacíos.
-        return new[] { DescripcionError, DestinatarioError, DestinoError }.All(string.IsNullOrEmpty);
+        return new[] { CodigoError, DescripcionError, DestinatarioError, DestinoError }.All(string.IsNullOrEmpty);
     }
 
     private void ValidarDescripcion()
@@ -140,7 +177,10 @@ public partial class PaqueteViewModel : ObservableObject
     // Limpiamos los datos y los errores después de registrar.
     private void Limpiar()
     {
+        OperacionError = "";
         Id = 0;
+        Codigo = "";
+        CodigoError = "";
         Descripcion = string.Empty;
         Destinatario = string.Empty;
         Destino = string.Empty;

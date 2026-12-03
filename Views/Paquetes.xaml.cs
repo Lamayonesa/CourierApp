@@ -10,6 +10,12 @@ public partial class Paquetes : ContentPage
         BindingContext = new PaqueteViewModel();
     }
 
+    protected override async void OnAppearing()
+    {
+        base.OnAppearing();
+        await ((PaqueteViewModel)BindingContext).CargarAsync();
+    }
+
     private async void OnRegistroSeleccionado(object? sender, TappedEventArgs e)
     {
         if (e.Parameter is not MiAppMaui.Models.Paquetes registro)

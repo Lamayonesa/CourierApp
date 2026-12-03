@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using MiAppMaui.Models;
 using MiAppMaui.Services;
+using SQLite;
 
 namespace MiAppMaui.ViewModels;
 
@@ -44,9 +45,18 @@ public partial class VehiculoFormViewModel : ObservableObject
         if (!confirmado)
             return;
 
-        var registro = Vehiculos.FirstOrDefault(item => item.Id == id);
-        if (registro is not null && Vehiculos.Remove(registro) && Id == id)
-            Limpiar();
+        OperacionError = "";
+        try
+        {
+            await CourierDatabase.Current.DeleteAsync<Vehiculos>(id);
+            await CargarAsync();
+            if (Id == id)
+                Limpiar();
+        }
+        catch (Exception error) when (error is SQLiteException or InvalidOperationException)
+        {
+            OperacionError = error is InvalidOperationException ? error.Message : "No se pudo eliminar el registro.";
+        }
     }
 
     [ObservableProperty] private string placa = string.Empty;
@@ -56,8 +66,23 @@ public partial class VehiculoFormViewModel : ObservableObject
     [ObservableProperty] private string placaError = string.Empty;
     [ObservableProperty] private string chasisError = string.Empty;
 
-    // Mostramos la misma colección que utiliza el servicio de memoria.
-    public ObservableCollection<Vehiculos> Vehiculos => MemoriaService.Vehiculos;
+    [ObservableProperty] private string operacionError = "";
+    public ObservableCollection<Vehiculos> Vehiculos { get; } = new();
+
+    public async Task CargarAsync()
+    {
+        try
+        {
+            var registros = await CourierDatabase.Current.ListAsync<Vehiculos>();
+            Vehiculos.Clear();
+            foreach (var registro in registros.OrderBy(item => item.Id))
+                Vehiculos.Add(registro);
+        }
+        catch (SQLiteException)
+        {
+            OperacionError = "No se pudo leer la base de datos.";
+        }
+    }
 
     // RelayCommand genera GuardarCommand para el botón del formulario.
     [RelayCommand]
@@ -78,18 +103,25 @@ public partial class VehiculoFormViewModel : ObservableObject
         var registro = new Vehiculos
         {
             Id = Id,
-            Placa = Placa.Trim(),
+            Placa = Placa.Trim().ToUpperInvariant(),
             Chasis = Chasis.Trim(),
         };
 
-        if (editando)
+        OperacionError = "";
+        try
         {
-            // Reemplazar notifica a la lista y conserva el identificador.
-            Vehiculos[Vehiculos.IndexOf(existente!)] = registro;
+            await CourierDatabase.Current.SaveAsync(registro, Id);
+            await CargarAsync();
         }
-        else
+        catch (SQLiteException error) when (error.Result == SQLite3.Result.Constraint)
         {
-            MemoriaService.AgregarVehiculos(registro);
+            PlacaError = "Ya existe un vehículo con esa placa.";
+            return;
+        }
+        catch (Exception error) when (error is SQLiteException or InvalidOperationException)
+        {
+            OperacionError = error is InvalidOperationException ? error.Message : "No se pudo guardar el registro.";
+            return;
         }
 
         await Shell.Current.DisplayAlertAsync(
@@ -127,6 +159,7 @@ public partial class VehiculoFormViewModel : ObservableObject
     // Limpiamos los datos y los errores después de registrar.
     private void Limpiar()
     {
+        OperacionError = "";
         Id = 0;
         Placa = string.Empty;
         Chasis = string.Empty;

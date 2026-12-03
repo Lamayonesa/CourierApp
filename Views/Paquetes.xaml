@@ -8,6 +8,11 @@
                 <Label Text="Registra un envío y consulta tus paquetes." Style="{StaticResource CourierSubtitle}"/>
                 <Border Style="{StaticResource CourierCard}">
                     <VerticalStackLayout Spacing="4">
+                        <Label Text="Código de seguimiento"/>
+                        <Border Style="{StaticResource CourierField}">
+                            <Entry Text="{Binding Codigo}" Placeholder="Ej. COU-1001"/>
+                        </Border>
+                        <Label Text="{Binding CodigoError}" Style="{StaticResource CourierError}"/>
                         <Label Text="Descripción" Margin="0,8,0,0"/>
                         <Border Style="{StaticResource CourierField}">
                             <Entry Text="{Binding Descripcion}" Placeholder="Ej. Documentos de oficina" Keyboard="Default"/>
@@ -23,6 +28,7 @@
                             <Entry Text="{Binding Destino}" Placeholder="Dirección de entrega" Keyboard="Default"/>
                         </Border>
                         <Label Text="{Binding DestinoError}" Style="{StaticResource CourierError}"/>
+                        <Label Text="{Binding OperacionError}" Style="{StaticResource CourierError}"/>
                         <Button Text="{Binding TextoGuardar}" Command="{Binding GuardarCommand}" Margin="0,14,0,0"/>
                         <Button Text="Eliminar" Command="{Binding EliminarCommand}" CommandParameter="{Binding Id}"
                                 IsVisible="{Binding EsEdicion}" BackgroundColor="#A52222" TextColor="White"/>
@@ -48,6 +54,7 @@
                                     <VerticalStackLayout.GestureRecognizers>
                                         <TapGestureRecognizer Tapped="OnRegistroSeleccionado" CommandParameter="{Binding .}"/>
                                     </VerticalStackLayout.GestureRecognizers>
+                                    <Label Text="{Binding Codigo}" Style="{StaticResource CourierSubtitle}"/>
                                     <Label Text="{Binding Descripcion}" FontFamily="OpenSansSemibold" FontSize="16"/>
                                     <Label Text="{Binding Destinatario}" Style="{StaticResource CourierSubtitle}"/>
                                     <Label Text="{Binding Destino}" Style="{StaticResource CourierSubtitle}"/>
